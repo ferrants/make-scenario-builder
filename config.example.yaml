@@ -1,0 +1,108 @@
+# Example configuration for Make Scenario Builder
+# Copy this file to config.yaml and customize for your needs
+
+make_instance:
+  name: "Production Make"
+  url: "https://eu1.make.com/api/v2"
+  api_key_env: "MAKE_API_KEY"
+
+output_dir: "built_resources"
+pulled_dir: "pulled_resources"
+
+# Scenarios configuration
+scenarios:
+  # Direct scenario file reference
+  - name: "user-onboarding"
+    file: "scenarios/user-onboarding.json"
+    description: "Handles new user onboarding process"
+
+  # Template-based scenario
+  - name: "data-sync-customers"
+    template: "templates/data-sync.yaml"
+    description: "Syncs customer data between systems"
+    parameters:
+      source_system: "salesforce"
+      target_system: "hubspot"
+      sync_interval: "hourly"
+      fields: ["name", "email", "company"]
+      api_url: "https://api.example.com/customers"
+
+# Blueprints configuration (optional)
+blueprints:
+  # Direct blueprint file reference
+  - name: "user-onboarding-blueprint"
+    file: "blueprints/user-onboarding-blueprint.json"
+    scenario_id: 12345
+    description: "Blueprint for user onboarding scenario"
+
+  # Template-based blueprint
+  - name: "data-sync-blueprint"
+    template: "templates/blueprint.yaml"
+    scenario_id: 67890
+    description: "Blueprint for data sync scenario"
+    parameters:
+      version: "1.0"
+      author: "admin"
+
+# AI Agents configuration (optional, beta feature)
+ai_agents:
+  # Direct AI agent file reference
+  - name: "customer-support-agent"
+    file: "ai_agents/customer-support.json"
+    team_id: 11111
+    description: "AI agent for customer support"
+
+  # Template-based AI agent
+  - name: "data-analysis-agent"
+    template: "templates/ai_agent.yaml"
+    team_id: 11111
+    description: "AI agent for data analysis"
+    parameters:
+      model: "gpt-4"
+      temperature: 0.7
+      system_prompt: "You are a data analysis assistant"
+
+# Agents configuration (optional)
+agents:
+  # Direct agent file reference
+  - name: "monitoring-agent"
+    file: "agents/monitoring-agent.json"
+    organization_id: 22222
+    description: "Agent for system monitoring"
+
+  # Template-based agent
+  - name: "backup-agent"
+    template: "templates/agent.yaml"
+    organization_id: 22222
+    description: "Agent for automated backups"
+    parameters:
+      schedule: "daily"
+      retention_days: 30
+
+# Tools configuration (optional)
+tools:
+  # Direct tool file reference
+  - name: "webhook-tool"
+    file: "tools/webhook-tool.json"
+    scenario_id: 12345
+    description: "Tool for webhook processing"
+
+  # Template-based tool
+  - name: "api-integration-tool"
+    template: "templates/tool.yaml"
+    scenario_id: 67890
+    description: "Tool for API integration"
+    parameters:
+      api_endpoint: "https://api.example.com"
+      method: "POST"
+      headers:
+        Content-Type: "application/json"
+
+  # Another template example
+  - name: "email-notification-system"
+    template: "templates/email-notification.yaml"
+    description: "Sends email notifications based on triggers"
+    parameters:
+      recipient_email: "admin@example.com"
+      smtp_server: "smtp.gmail.com"
+      trigger_condition: "new_signup"

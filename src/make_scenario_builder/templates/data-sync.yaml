@@ -1,0 +1,73 @@
+{
+  "name": "{{ scenario_name }}",
+  "description": "Data synchronization scenario from {{ parameters.source_system | title }} to {{ parameters.target_system | title }}",
+  "blueprint": {
+    "nodes": [
+      {
+        "name": "Trigger: New {{ parameters.source_system | title }} Records",
+        "type": "trigger:{{ parameters.source_system }}",
+        "parameters": {
+          "fields": {{ parameters.fields | tojson }},
+          "limit": {{ parameters.limit | default(100) }}
+        },
+        "position": [100, 100]
+      },
+      {
+        "name": "Get {{ parameters.source_system | title }} Data",
+        "type": "action:{{ parameters.source_system }}",
+        "parameters": {
+          "url": "{{ parameters.api_url }}",
+          "method": "GET",
+          "fields": {{ parameters.fields | tojson }}
+        },
+        "position": [300, 100]
+      },
+      {
+        "name": "Transform Data",
+        "type": "action:compose",
+        "parameters": {
+          "data": {
+            "fields": {{ parameters.fields | tojson }},
+            "sync_timestamp": "={{ now() }}",
+            "source": "{{ parameters.source_system }}"
+          }
+        },
+        "position": [500, 100]
+      },
+      {
+        "name": "Send to {{ parameters.target_system | title }}",
+        "type": "action:{{ parameters.target_system }}",
+        "parameters": {
+          "url": "{{ parameters.target_url }}",
+          "method": "POST",
+          "data": "={{ $json }}"
+        },
+        "position": [700, 100]
+      }
+    ],
+    "connections": [
+      {
+        "from": "Trigger: New {{ parameters.source_system | title }} Records",
+        "to": "Get {{ parameters.source_system | title }} Data",
+        "fromPort": "out",
+        "toPort": "in"
+      },
+      {
+        "from": "Get {{ parameters.source_system | title }} Data",
+        "to": "Transform Data",
+        "fromPort": "out",
+        "toPort": "in"
+      },
+      {
+        "from": "Transform Data",
+        "to": "Send to {{ parameters.target_system | title }}",
+        "fromPort": "out",
+        "toPort": "in"
+      }
+    ]
+  },
+  "scheduling": {
+    "type": "{{ parameters.schedule_type | default('interval') }}",
+    "interval": "{{ parameters.sync_interval | default('hourly') }}"
+  }
+}
