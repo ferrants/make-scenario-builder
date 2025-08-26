@@ -5,6 +5,8 @@ make_instance:
   name: "Production Make"
   url: "https://eu1.make.com/api/v2"
   api_key_env: "MAKE_API_KEY"
+  team_id: 12345  # Your Make.com team ID (required for most API calls)
+  # organization_id: 67890  # Alternative to team_id (use one or the other)
 
 output_dir: "built_resources"
 pulled_dir: "pulled_resources"

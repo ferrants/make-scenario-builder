@@ -12,6 +12,8 @@ class MakeInstance:
     url: str
     api_key_env: str
     name: Optional[str] = None
+    team_id: Optional[int] = None
+    organization_id: Optional[int] = None
 
 
 @dataclass
@@ -149,32 +151,35 @@ class BuildConfig:
             url=make_data["url"],
             api_key_env=make_data["api_key_env"],
             name=make_data.get("name"),
+            team_id=make_data.get("team_id"),
+            organization_id=make_data.get("organization_id"),
         )
 
         # Parse scenarios
         scenarios = []
-        for scenario_data in data["scenarios"]:
-            if "file" in scenario_data:
-                scenarios.append(
-                    ScenarioReference(
-                        name=scenario_data["name"],
-                        file=scenario_data["file"],
-                        description=scenario_data.get("description"),
+        if data.get("scenarios") is not None:
+            for scenario_data in data["scenarios"]:
+                if "file" in scenario_data:
+                    scenarios.append(
+                        ScenarioReference(
+                            name=scenario_data["name"],
+                            file=scenario_data["file"],
+                            description=scenario_data.get("description"),
+                        )
                     )
-                )
-            elif "template" in scenario_data:
-                scenarios.append(
-                    TemplateScenario(
-                        name=scenario_data["name"],
-                        template=scenario_data["template"],
-                        parameters=scenario_data.get("parameters", {}),
-                        description=scenario_data.get("description"),
+                elif "template" in scenario_data:
+                    scenarios.append(
+                        TemplateScenario(
+                            name=scenario_data["name"],
+                            template=scenario_data["template"],
+                            parameters=scenario_data.get("parameters", {}),
+                            description=scenario_data.get("description"),
+                        )
                     )
-                )
 
         # Parse blueprints
         blueprints = []
-        if "blueprints" in data:
+        if data.get("blueprints") is not None:
             for blueprint_data in data["blueprints"]:
                 if "file" in blueprint_data:
                     blueprints.append(
@@ -198,7 +203,7 @@ class BuildConfig:
 
         # Parse AI agents
         ai_agents = []
-        if "ai_agents" in data:
+        if data.get("ai_agents") is not None:
             for ai_agent_data in data["ai_agents"]:
                 if "file" in ai_agent_data:
                     ai_agents.append(
@@ -222,7 +227,7 @@ class BuildConfig:
 
         # Parse agents
         agents = []
-        if "agents" in data:
+        if data.get("agents") is not None:
             for agent_data in data["agents"]:
                 if "file" in agent_data:
                     agents.append(
@@ -246,7 +251,7 @@ class BuildConfig:
 
         # Parse tools
         tools = []
-        if "tools" in data:
+        if data.get("tools") is not None:
             for tool_data in data["tools"]:
                 if "file" in tool_data:
                     tools.append(
@@ -271,10 +276,10 @@ class BuildConfig:
         return cls(
             make_instance=make_instance,
             scenarios=scenarios,
-            blueprints=blueprints if blueprints else None,
-            ai_agents=ai_agents if ai_agents else None,
-            agents=agents if agents else None,
-            tools=tools if tools else None,
+            blueprints=blueprints if data.get("blueprints") is not None else None,
+            ai_agents=ai_agents if data.get("ai_agents") is not None else None,
+            agents=agents if data.get("agents") is not None else None,
+            tools=tools if data.get("tools") is not None else None,
             output_dir=data.get("output_dir", "built_resources"),
             pulled_dir=data.get("pulled_dir", "pulled_resources"),
         )

@@ -38,11 +38,41 @@ class MakeClient:
         if team_id:
             params["teamId"] = team_id
 
-        response = self.session.get(url, params=params)
-        response.raise_for_status()
+        try:
+            response = self.session.get(url, params=params)
+            response.raise_for_status()
 
-        scenarios_data = response.json()
-        return scenarios_data.get("scenarios", [])
+            scenarios_data = response.json()
+
+            # Debug: Check the response structure
+            if scenarios_data is None:
+                print(f"Warning: API returned None for {url}")
+                return []
+
+            # Handle different response formats
+            if isinstance(scenarios_data, list):
+                # Some APIs return the list directly
+                return scenarios_data
+            elif isinstance(scenarios_data, dict):
+                # Most APIs return a dict with a 'scenarios' key
+                scenarios = scenarios_data.get("scenarios")
+                if scenarios is None:
+                    print(f"Warning: API response missing 'scenarios' key: {list(scenarios_data.keys())}")
+                    return []
+                elif not isinstance(scenarios, list):
+                    print(f"Warning: 'scenarios' is not a list: {type(scenarios)}")
+                    return []
+                return scenarios
+            else:
+                print(f"Warning: Unexpected API response type: {type(scenarios_data)}")
+                return []
+
+        except requests.exceptions.RequestException as e:
+            print(f"Request failed: {e}")
+            raise
+        except ValueError as e:
+            print(f"Failed to parse JSON response: {e}")
+            raise
 
     def get_scenario(self, scenario_id: int) -> Dict[str, Any]:
         """Get a specific scenario by ID.
@@ -209,15 +239,29 @@ class MakeClient:
         with open(output_path, "w") as f:
             json.dump(scenario, f, indent=2)
 
-    def test_connection(self) -> bool:
+    def test_connection(self, team_id: Optional[int] = None, organization_id: Optional[int] = None) -> bool:
         """Test the connection to the Make.com instance.
+
+        Args:
+            team_id: Optional team ID for API authentication
+            organization_id: Optional organization ID for API authentication
 
         Returns:
             True if connection is successful, False otherwise
         """
         try:
             url = urljoin(self.base_url, "/api/v2/scenarios")
-            response = self.session.get(url)
+            params = {}
+            if team_id is not None:
+                params["teamId"] = team_id
+            elif organization_id is not None:
+                params["organizationId"] = organization_id
+            # print(f"url {url} params {params}")
+
+            response = self.session.get(url, params=params)
+            # print(f"response_code {response.status_code}")
+            # print body
+            # print(f"response_body {response.text}")
             return response.status_code == 200
         except Exception:
             return False

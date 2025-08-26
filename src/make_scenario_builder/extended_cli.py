@@ -87,6 +87,24 @@ def pull_scenarios(config_file: str, env_file: str, scenario: Optional[str], tea
         api_key = secrets.get_required_secret(config.make_instance.api_key_env)
         client = MakeClient(config.make_instance.url, api_key)
 
+        # Use configured team_id/organization_id if not provided via CLI
+        if team_id is None:
+            if config.make_instance.team_id is not None:
+                team_id = config.make_instance.team_id
+            elif config.make_instance.organization_id is not None:
+                # For organization_id, we need to modify the API call
+                # For now, we'll use team_id approach and note this limitation
+                click.echo("Warning: organization_id is configured but not yet supported in CLI. Using team_id instead.", err=True)
+
+        # Check if we have a team_id or organization_id for the API call
+        if team_id is None and config.make_instance.organization_id is None:
+            click.echo("Error: No team_id or organization_id configured.", err=True)
+            click.echo("Please add team_id or organization_id to your config.yaml file.", err=True)
+            click.echo("Example:", err=True)
+            click.echo("  make_instance:", err=True)
+            click.echo("    team_id: 12345  # Your Make.com team ID", err=True)
+            raise click.Abort()
+
         os.makedirs(config.pulled_dir, exist_ok=True)
 
         if scenario:
@@ -244,15 +262,14 @@ def build_ai_agents(config_file: str, env_file: str, ai_agent: Optional[str]) ->
     "--team-id",
     "-t",
     type=int,
-    required=True,
-    help="Team ID to pull AI agents from",
+    help="Team ID to pull AI agents from (defaults to config)",
 )
 @click.option(
     "--ai-agent",
     "-a",
     help="Pull only a specific AI agent by name",
 )
-def pull_ai_agents(config_file: str, env_file: str, team_id: int, ai_agent: Optional[str]) -> None:
+def pull_ai_agents(config_file: str, env_file: str, team_id: Optional[int], ai_agent: Optional[str]) -> None:
     """Pull AI agents from the Make.com instance."""
     try:
         config = BuildConfig.from_yaml(config_file)
@@ -260,6 +277,15 @@ def pull_ai_agents(config_file: str, env_file: str, team_id: int, ai_agent: Opti
 
         api_key = secrets.get_required_secret(config.make_instance.api_key_env)
         client = AIAgentClient(config.make_instance.url, api_key)
+
+        # Use configured team_id if not provided via CLI
+        if team_id is None:
+            if config.make_instance.team_id is not None:
+                team_id = config.make_instance.team_id
+            else:
+                click.echo("Error: No team_id configured.", err=True)
+                click.echo("Please add team_id to your config.yaml file or use --team-id option.", err=True)
+                raise click.Abort()
 
         os.makedirs(config.pulled_dir, exist_ok=True)
 
